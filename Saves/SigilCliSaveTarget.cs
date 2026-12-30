@@ -129,7 +129,7 @@ namespace RomM.Saves
             }
         }
 
-        private string[] BaseArguments(string command)
+        private System.Collections.Generic.List<string> BaseArguments(string command)
         {
             var arguments = new System.Collections.Generic.List<string>
             {
@@ -154,7 +154,7 @@ namespace RomM.Saves
                     arguments.Add("--option=" + SigilCli.Quote(key + "=" + value));
             }
 
-            return arguments.ToArray();
+            return arguments;
         }
     }
 }
