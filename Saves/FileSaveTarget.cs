@@ -66,7 +66,8 @@ namespace RomM.Saves
             return new PreparedUpload(_path, Path.GetFileName(_path), isTemporary: false);
         }
 
-        public override void ApplyDownload(byte[] payload, DateTime? serverUpdatedAtUtc, string serverFileName = null)
+        public override void ApplyDownload(byte[] payload, DateTime? serverUpdatedAtUtc, string serverFileName = null,
+            string restoreHint = null)
         {
             var directory = Path.GetDirectoryName(_path);
             if (!string.IsNullOrEmpty(directory))

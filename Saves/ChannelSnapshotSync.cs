@@ -103,7 +103,7 @@ namespace RomM.Saves
 
                 if (take.Count > 0)
                 {
-                    Take(current, take, local, remote);
+                    Take(current, take, local, remote, old?.RestoreHint ?? local.RestoreHint);
                     result.Downloaded = take.Count;
                     local = ReadLocal();
                 }
@@ -198,6 +198,7 @@ namespace RomM.Saves
                     {
                         local.SaveBytes = File.ReadAllBytes(upload.FilePath);
                         local.SaveHash = _target.ContentHash();
+                        local.RestoreHint = _target.RestoreHint;
                     }
                 }
             }
@@ -234,7 +235,8 @@ namespace RomM.Saves
             return remote;
         }
 
-        private void Take(RomMSnapshot snapshot, List<string> items, LocalContent local, RemoteContent remote)
+        private void Take(RomMSnapshot snapshot, List<string> items, LocalContent local, RemoteContent remote,
+            string restoreHint)
         {
             if (snapshot == null) return;
             foreach (var item in items)
@@ -243,7 +245,7 @@ namespace RomM.Saves
                 {
                     if (snapshot.Save == null) continue;
                     var bytes = GetBytes(snapshot.Save.DownloadPath);
-                    _target.ApplyDownload(bytes, snapshot.CreatedAt, null);
+                    _target.ApplyDownload(bytes, snapshot.CreatedAt, null, restoreHint);
                     continue;
                 }
                 var slotIndex = Array.IndexOf(LocalSlots, item);
@@ -407,6 +409,7 @@ namespace RomM.Saves
                 HeldSnapshotId = snapshot?.Id,
                 HeldSaveHash = snapshot?.Save?.ContentHash,
                 LocalSaveHash = local.SaveHash,
+                RestoreHint = local.RestoreHint,
                 HeldStates = new Dictionary<string, string>(StringComparer.Ordinal),
                 LocalStates = new Dictionary<string, string>(local.States, StringComparer.Ordinal),
             };
@@ -478,6 +481,7 @@ namespace RomM.Saves
         {
             public byte[] SaveBytes;
             public string SaveHash;
+            public string RestoreHint;
             public Dictionary<string, byte[]> StateBytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
             public Dictionary<string, string> States = new Dictionary<string, string>(StringComparer.Ordinal);
         }
@@ -494,6 +498,7 @@ namespace RomM.Saves
             public long? HeldSnapshotId { get; set; }
             public string HeldSaveHash { get; set; }
             public string LocalSaveHash { get; set; }
+            public string RestoreHint { get; set; }
             public Dictionary<string, string> HeldStates { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
             public Dictionary<string, string> LocalStates { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
         }

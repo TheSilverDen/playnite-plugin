@@ -51,6 +51,28 @@ namespace RomM.Tests
             Assert.False(json.ContainsKey("save"));
         }
 
+        [Fact]
+        public void Mupen64PlusSavePathProvidesGoodNameForRestoringMissingN64Save()
+        {
+            Assert.Equal("Super Mario 64 (U) [!]", SigilCliSaveTarget.Mupen64PlusGoodNameFromArtifact(
+                @"Save\Super Mario 64 (U) [!]-A1B2C3D4.eep"));
+        }
+
+        [Fact]
+        public void Mupen64PlusDatabaseGoodNameIsReadFromMatchingRomSection()
+        {
+            var lines = new[]
+            {
+                "[11111111111111111111111111111111]",
+                "GoodName=Other Game",
+                "[A1B2C3D4E5F60718293A4B5C6D7E8F90]",
+                "GoodName=Super Mario 64 (U) [!]",
+            };
+
+            Assert.Equal("Super Mario 64 (U) [!]", SigilCliSaveTarget.ReadGoodNameFromDatabase(lines,
+                "a1b2c3d4e5f60718293a4b5c6d7e8f90"));
+        }
+
         public void Dispose()
         {
             if (Directory.Exists(_directory)) Directory.Delete(_directory, true);

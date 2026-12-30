@@ -44,6 +44,9 @@ namespace RomM.Saves
         /// <summary>Directory for RomP-compatible local state slot files, when supported.</summary>
         public virtual string StateDirectory => null;
 
+        /// <summary>Optional local layout hint needed to recreate a missing emulator save file.</summary>
+        public virtual string RestoreHint => null;
+
         /// <summary>Local emulator state path for one RomP slot; null when the handler cannot map it safely.</summary>
         public virtual string StatePath(string slot) => null;
 
@@ -68,7 +71,8 @@ namespace RomM.Saves
         /// is applied to the result where possible so the next negotiate sees the two sides as
         /// in sync rather than as a fresh local edit.
         /// </summary>
-        public abstract void ApplyDownload(byte[] payload, DateTime? serverUpdatedAtUtc, string serverFileName = null);
+        public abstract void ApplyDownload(byte[] payload, DateTime? serverUpdatedAtUtc, string serverFileName = null,
+            string restoreHint = null);
 
         public virtual void Dispose()
         {
