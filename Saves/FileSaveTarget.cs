@@ -13,6 +13,9 @@ namespace RomM.Saves
     internal sealed class FileSaveTarget : SaveTarget
     {
         private readonly string _path;
+        private readonly string _stateDirectory;
+        private readonly string _stateBase;
+        private readonly string _channelCore;
 
         /// <param name="writePath">Where a downloaded save is written when none exists locally.</param>
         /// <param name="existingPath">
@@ -21,13 +24,30 @@ namespace RomM.Saves
         /// emulator may keep its save somewhere the configured layout would not predict, and
         /// writing the "correct" path would leave the file it really reads untouched.
         /// </param>
-        public FileSaveTarget(string emulatorTag, string writePath, string existingPath)
+        public FileSaveTarget(string emulatorTag, string writePath, string existingPath,
+            string channelCore = null, string stateDirectory = null, string stateBase = null)
         {
             EmulatorTag = emulatorTag;
             _path = existingPath ?? writePath;
+            _channelCore = string.IsNullOrWhiteSpace(channelCore) ? emulatorTag : channelCore;
+            _stateDirectory = string.IsNullOrWhiteSpace(stateDirectory) ? Path.GetDirectoryName(_path) : stateDirectory;
+            _stateBase = string.IsNullOrWhiteSpace(stateBase) ? Path.GetFileNameWithoutExtension(_path) : stateBase;
         }
 
         public override string EmulatorTag { get; }
+
+        public override string ChannelCore => _channelCore;
+
+        public override string StateDirectory => _stateDirectory;
+
+        public override string StatePath(string slot)
+        {
+            if (string.IsNullOrWhiteSpace(_stateDirectory) || string.IsNullOrWhiteSpace(_stateBase)) return null;
+            var index = Array.IndexOf(new[] { "auto", "slot-1", "slot-2", "slot-3", "slot-4", "slot-5" }, slot);
+            if (index < 0) return null;
+            var suffix = index == 0 ? ".state.auto" : (index == 1 ? ".state" : ".state" + (index - 1));
+            return Path.Combine(_stateDirectory, _stateBase + suffix);
+        }
 
         public override string Slot => "autosave";
 

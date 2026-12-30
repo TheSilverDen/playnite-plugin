@@ -16,6 +16,7 @@ namespace RomM
         Downloads.DownloadQueueController DownloadQueueController { get; }
         string GetPluginUserDataPath();
         RomMRom FetchRom(string romId);
+        RomMRom FetchRom(string romId, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
         /// The emulator mapping a game was imported under, from its ROM sidecar, or null when the

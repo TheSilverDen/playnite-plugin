@@ -67,6 +67,10 @@ namespace RomM.Saves.Handlers
                 if (string.IsNullOrEmpty(expectedPath))
                     return null;
 
+                var stateDirectory = RetroArchConfig.ResolveStateDirectory(cfg, request.ContentPath, baseDir);
+                var channelCore = CanonicalChannelCore(
+                    ResolveCoreName(request.Profile) ?? CoreFromArguments(request.LaunchArguments) ?? coreName);
+
                 // The configured path is where RetroArch *would* write. When nothing is there, the
                 // save may still exist under a subfolder we did not model, so fall back to
                 // searching for it by ROM name before assuming there is none.
@@ -74,7 +78,8 @@ namespace RomM.Saves.Handlers
                     ? expectedPath
                     : FindExistingSave(saveRoot, Path.GetFileNameWithoutExtension(request.ContentPath));
 
-                return new FileSaveTarget(EmulatorTag, expectedPath, existing);
+                return new FileSaveTarget(EmulatorTag, expectedPath, existing,
+                    channelCore, stateDirectory, Path.GetFileNameWithoutExtension(request.ContentPath));
             }
             catch (Exception ex)
             {
@@ -122,6 +127,31 @@ namespace RomM.Saves.Handlers
                 return CoreFromArguments(custom.Arguments);
 
             return null;
+        }
+
+        private static string CanonicalChannelCore(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "retroarch";
+            var key = new string(name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+            switch (key)
+            {
+                case "beetlepsxhw": return "mednafen_psx_hw";
+                case "beetlepsx": return "mednafen_psx";
+                case "beetlesaturn": return "mednafen_saturn";
+                case "beetlesaturnus": return "mednafen_saturn_us";
+                case "melondsds": return "melondsds";
+                case "swanstation": return "swanstation";
+                case "pcsx2": return "pcsx2";
+                case "mgba": return "mgba";
+                case "snes9x": return "snes9x";
+                case "mupen64plusnext": return "mupen64plus_next";
+                case "mupen64plus": return "mupen64plus";
+                case "pcsxrearmed": return "pcsx_rearmed";
+                case "gambatte": return "gambatte";
+                case "sameboy": return "sameboy";
+                case "ppsspp": return "ppsspp";
+                default: return name.Trim().ToLowerInvariant().Replace(' ', '_');
+            }
         }
 
         // A quoted core path may contain spaces (RetroArch under "C:\Program Files\..."), so the

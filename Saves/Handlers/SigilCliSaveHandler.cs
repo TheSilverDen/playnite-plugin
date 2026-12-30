@@ -23,10 +23,11 @@ namespace RomM.Saves.Handlers
                 || string.IsNullOrWhiteSpace(request.ContentPath))
                 return null;
 
-            // mGBA's standalone layout stores <ROM stem>.sav alongside the ROM by default.
-            // Resolve this per game so libraries with per-game folders keep using the right save.
+            // An empty root means this game's ROM directory. This is exact for mGBA and a
+            // predictable fallback for other layouts; users can set the emulator's shared data
+            // folder above when that is where the emulator keeps its saves.
             if (string.IsNullOrWhiteSpace(request.SigilSaveRoot)
-                && string.Equals(request.SigilLayout, "mgba_standalone", StringComparison.OrdinalIgnoreCase))
+                && !string.IsNullOrWhiteSpace(request.ContentPath))
                 request.SigilSaveRoot = Path.GetDirectoryName(request.ContentPath);
 
             if (string.IsNullOrWhiteSpace(request.SigilSaveRoot))

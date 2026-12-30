@@ -133,5 +133,17 @@ namespace RomM.Tests
 
             Assert.Equal(saveDir, RetroArchConfig.ResolveSaveBaseDirectory(cfg, content));
         }
+
+        [Fact]
+        public void ResolveStateDirectory_uses_configured_path_or_rom_folder()
+        {
+            var content = Path.Combine("roms", "gba", "Game.gba");
+            var configured = Path.Combine("data", "states");
+
+            Assert.Equal(configured, RetroArchConfig.ResolveStateDirectory(
+                new Dictionary<string, string> { ["savestate_directory"] = configured }, content));
+            Assert.Equal(Path.GetDirectoryName(content), RetroArchConfig.ResolveStateDirectory(
+                new Dictionary<string, string> { ["savestate_directory"] = "default" }, content));
+        }
     }
 }

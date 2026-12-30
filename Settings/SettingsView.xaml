@@ -249,13 +249,13 @@
                                                     <RowDefinition Height="Auto" />
                                                 </Grid.RowDefinitions>
                                                 <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,8" TextWrapping="Wrap" Foreground="DimGray">
-                                                    Auto configure suggests a documented Sigil layout for common emulators and checks their known Windows data folders. mGBA defaults to each ROM's folder. Review both values; use Browse for custom save locations.
+                                                    Auto configure suggests a documented Sigil layout for common emulators and checks their known Windows data folders. An empty Save root uses this game's ROM folder. Review both values; use Browse for a shared emulator save folder.
                                                 </TextBlock>
                                                 <Label Grid.Row="1" Grid.Column="0" Content="Layout" Style="{StaticResource FieldLabel}" />
                                                 <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,8,6" Text="{Binding SaveSyncLayout, Mode=TwoWay}" ToolTip="Examples: dolphin_standalone, pcsx2_standalone, duckstation, ppsspp_standalone, vita3k, rpcs3, ryujinx" />
                                                 <Button Grid.Row="1" Grid.Column="2" Content="Auto configure" Padding="10,2" Margin="0,0,0,6" Click="Click_AutoConfigureSaveSync" />
                                                 <Label Grid.Row="2" Grid.Column="0" Content="Save root" Style="{StaticResource FieldLabel}" />
-                                                <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,8,6" Text="{Binding SaveSyncRoot, Mode=TwoWay}" ToolTip="The emulator's save root folder passed to sigil." />
+                                                <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,8,6" Text="{Binding SaveSyncRoot, Mode=TwoWay}" ToolTip="Optional. Empty uses the folder containing this game's ROM." />
                                                 <Button Grid.Row="2" Grid.Column="2" Content="Browse" Padding="10,2" Margin="0,0,0,6" Click="Click_BrowseSaveSyncRoot" />
                                                 <Label Grid.Row="3" Grid.Column="0" Content="Platform slug" Style="{StaticResource FieldLabel}" />
                                                 <TextBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,6" Text="{Binding SaveSyncPlatform, Mode=TwoWay}" ToolTip="Optional. Defaults to this mapping's RomM platform slug; examples: ps2, gamecube, psx, switch." />

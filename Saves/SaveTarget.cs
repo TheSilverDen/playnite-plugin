@@ -38,6 +38,15 @@ namespace RomM.Saves
         /// <summary>Name reported to the server, and the name the upload is filed under.</summary>
         public abstract string FileName { get; }
 
+        /// <summary>Core bank name used by RomM Channels, when the handler knows it.</summary>
+        public virtual string ChannelCore => EmulatorTag;
+
+        /// <summary>Directory for RomP-compatible local state slot files, when supported.</summary>
+        public virtual string StateDirectory => null;
+
+        /// <summary>Local emulator state path for one RomP slot; null when the handler cannot map it safely.</summary>
+        public virtual string StatePath(string slot) => null;
+
         public abstract DateTime UpdatedAtUtc { get; }
 
         public abstract long SizeBytes { get; }

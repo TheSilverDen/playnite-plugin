@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using SharpCompress.Archives;
 using SharpCompress.Archives.Zip;
+using System;
 
 namespace RomM.Saves
 {
@@ -42,6 +43,33 @@ namespace RomM.Saves
         {
             using (var fs = File.OpenRead(path))
                 return Md5Hex(fs);
+        }
+
+        /// <summary>RomM's content hash for an in-memory upload: archive entries for ZIPs, raw MD5 otherwise.</summary>
+        public static string ContentHash(byte[] bytes)
+        {
+            if (bytes == null)
+                return null;
+
+            if (bytes.Length >= 4 && bytes[0] == 0x50 && bytes[1] == 0x4b
+                && (bytes[2] == 0x03 || bytes[2] == 0x05 || bytes[2] == 0x07))
+            {
+                var path = Path.Combine(Path.GetTempPath(), "RomM-hash-" + Guid.NewGuid().ToString("N") + ".zip");
+                try
+                {
+                    File.WriteAllBytes(path, bytes);
+                    return ZipHexFile(path);
+                }
+                finally
+                {
+                    try { if (File.Exists(path)) File.Delete(path); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
+            }
+
+            using (var stream = new MemoryStream(bytes))
+                return Md5Hex(stream);
         }
 
         /// <summary>

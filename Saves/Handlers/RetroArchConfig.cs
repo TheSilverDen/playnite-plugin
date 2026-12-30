@@ -141,6 +141,14 @@ namespace RomM.Saves.Handlers
             return saveDir;
         }
 
+        /// <summary>RetroArch state directory; empty/default uses the ROM directory.</summary>
+        public static string ResolveStateDirectory(IDictionary<string, string> cfg, string contentFilePath, string retroArchBaseDir = null)
+        {
+            if (string.IsNullOrWhiteSpace(contentFilePath)) return null;
+            return ExpandPath(GetValue(cfg, "savestate_directory"), retroArchBaseDir)
+                   ?? Path.GetDirectoryName(contentFilePath);
+        }
+
         /// <summary>
         /// The settings that matter here as RetroArch itself defaults them. It writes retroarch.cfg on
         /// its first run, so a fresh install has none, yet already saves to these places.

@@ -31,7 +31,9 @@ To install and configure the RomM Playnite plugin, check out the [Installation G
 
 # Save sync
 
-Save sync uses RomM's device sync API. RetroArch remains automatic. For other emulators, the plugin uses
+On RomM 5.5 and newer, save sync uses RomM Channels and snapshots, matching RomP's channel format. The in-game
+save and RetroArch state slots are carried in the same snapshot; RomP's `slot-1` through `slot-5` map to
+RomM's `0` through `4`. Older RomM servers use the device sync API. RetroArch remains automatic. For other emulators, the plugin uses
 [argosy-sigil](https://github.com/rommapp/argosy-sigil) to identify a game's saves without replacing the RomM
 sync protocol. Sigil knows layouts for many common emulators and systems, including Dolphin, PCSX2, DuckStation,
 PPSSPP, RPCS3, Ryujinx, Citra/Azahar, and libretro cores.
@@ -39,14 +41,15 @@ PPSSPP, RPCS3, Ryujinx, Citra/Azahar, and libretro cores.
 To configure one, open **Add-ons → Extensions → RomM**, expand the matching platform mapping, then open **Save sync
 (sigil)**. **Auto configure** recognizes common standalone emulators including DuckStation, PCSX2, Dolphin, PPSSPP,
 Vita3K, RPCS3, Cemu, Ryujinx, Citra/Azahar, melonDS, DeSmuME, Project64, and mGBA. It selects a documented layout
-and checks only known Windows data folders for an existing save root. mGBA uses each game's ROM folder by default,
-matching its adjacent `.sav` files. Review the result; use **Browse** if no root was found or the emulator uses a
-custom data folder. The platform slug defaults to the selected RomM platform;
+and checks only known Windows data folders for an existing save root. If **Save root** is empty, the game's ROM
+folder is used; this matches mGBA's adjacent `.sav` files and is the fallback for every configured layout. Review
+the result; use **Browse** when the emulator keeps saves in a shared data folder. The platform slug defaults to the selected RomM platform;
 layout options are optional `Key=Value` pairs separated with semicolons. Sigil's supported layouts and coverage are
 listed in its [platform guide](https://github.com/rommapp/argosy-sigil/blob/v2.3.0/docs/platforms/README.md).
 
 Sync conflicts are left unchanged. Before a download replaces a local save, the plugin keeps a backup; the last five
-sigil save units are stored under Playnite's RomM extension data. Save States are not synced.
+sigil save units are stored under Playnite's RomM extension data. RetroArch save states use the configured
+`savestate_directory` (or the ROM folder when empty). Standalone emulator state paths are not guessed.
 
 Each push to `main` builds and packages a Windows `.pext` in GitHub Actions. Download the `playnite-romm-plugin-windows`
 artifact from the **Build Playnite plugin for download** workflow run.

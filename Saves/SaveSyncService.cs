@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Playnite.SDK;
 using Playnite.SDK.Models;
 using RomM.Games;
@@ -8,6 +9,7 @@ using RomM.Settings;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -115,6 +117,28 @@ namespace RomM.Saves
                         return outcome;
                     }
 
+                    // RomM 5.5+ Channels are the shared format used by RomP. Older servers keep
+                    // using negotiate; channel-capable servers must receive snapshots so the save
+                    // appears in the channel and its history.
+                    var romDetail = _romM.FetchRom(romId.ToString(CultureInfo.InvariantCulture), cancellationToken);
+                    if (romDetail?.ChannelFileId.HasValue == true && SupportsChannelSnapshots(cancellationToken))
+                    {
+                        var channelSync = new ChannelSnapshotSync(Settings.RomMHost, deviceId, romId,
+                            romDetail.ChannelFileId.Value,
+                            Path.Combine(_romM.Playnite.Paths.ExtensionsDataPath, _romM.Id.ToString(), "SaveSync", "Channels"),
+                            target, cancellationToken).Sync();
+                        outcome.Uploaded = channelSync.Uploaded;
+                        outcome.Downloaded = channelSync.Downloaded;
+                        outcome.Conflicts = channelSync.Conflicts;
+                        outcome.Failed = channelSync.Failed;
+                        outcome.Message = channelSync.Message;
+                        Logger.Info($"[SaveSync] {game.Name} (Channels): {outcome.Uploaded} uploaded, {outcome.Downloaded} downloaded, " +
+                                    $"{outcome.Conflicts} conflicts, {outcome.Failed} failed.");
+                        if (!string.IsNullOrWhiteSpace(channelSync.Message))
+                            Logger.Warn($"[SaveSync] {game.Name}: {channelSync.Message}");
+                        return outcome;
+                    }
+
                     var negotiation = Negotiate(deviceId, romId, target, cancellationToken);
                     if (negotiation == null)
                     {
@@ -162,6 +186,26 @@ namespace RomM.Saves
         }
 
         #region Negotiate / session
+
+        private bool SupportsChannelSnapshots(CancellationToken ct)
+        {
+            try
+            {
+                var url = RomMUrl.Combine(Settings.RomMHost, "api/heartbeat");
+                using (var response = HttpClientSingleton.Instance.GetAsync(url, ct).GetAwaiter().GetResult())
+                {
+                    response.EnsureSuccessStatusCode();
+                    var heartbeat = JObject.Parse(response.Content.ReadAsStringAsync().GetAwaiter().GetResult());
+                    return heartbeat["save_sync"] != null && heartbeat["save_sync"].Type != JTokenType.Null;
+                }
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                Logger.Warn($"[SaveSync] Could not check RomM channel support; using legacy save sync: {ex.Message}");
+                return false;
+            }
+        }
 
         private RomMSyncNegotiateResponse Negotiate(string deviceId, int romId, SaveTarget target, CancellationToken ct)
         {

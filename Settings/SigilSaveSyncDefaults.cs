@@ -16,7 +16,9 @@ namespace RomM.Settings
         public static bool UsesRomDirectory(string layout) =>
             string.Equals(layout, "mgba_standalone", StringComparison.OrdinalIgnoreCase);
 
-        public static bool RequiresSaveRoot(string layout) => !UsesRomDirectory(layout);
+        // The plugin consistently falls back to the current ROM's directory when no root is
+        // configured. A known emulator data root remains an optional detected convenience.
+        public static bool RequiresSaveRoot(string layout) => false;
 
         public static bool Apply(EmulatorMapping mapping)
         {

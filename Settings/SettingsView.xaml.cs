@@ -140,13 +140,6 @@ namespace RomM.Settings
                 return;
             }
 
-            if (SigilSaveSyncDefaults.RequiresSaveRoot(mapping.SaveSyncLayout)
-                && string.IsNullOrWhiteSpace(mapping.SaveSyncRoot))
-            {
-                SettingsViewModel.Instance.PlayniteAPI.Dialogs.ShowMessage(
-                    "The Sigil layout was selected, but no known existing save folder was found. Use Browse to choose the emulator's data folder that contains its saves.",
-                    "Save sync setup", MessageBoxButton.OK);
-            }
         }
 
         private static string GetSelectedFolderPath()

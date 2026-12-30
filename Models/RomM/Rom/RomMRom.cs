@@ -70,6 +70,10 @@ namespace RomM.Models.RomM.Rom
         [JsonProperty("id")]
         public int Id { get; set; }
 
+        // RomM 5.5+ keys save channels to a ROM file, which can differ from the ROM/game id.
+        [JsonProperty("channel_file_id")]
+        public int? ChannelFileId { get; set; }
+
         [JsonProperty("igdb_id")]
         public int? IgdbId { get; set; }
 

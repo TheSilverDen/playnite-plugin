@@ -101,15 +101,22 @@ namespace RomM
 
         public RomMRom FetchRom(string romId)
         {
+            return FetchRom(romId, CancellationToken.None);
+        }
+
+        public RomMRom FetchRom(string romId, CancellationToken cancellationToken)
+        {
             string romUrl = CombineUrl(Settings.RomMHost, $"api/roms/{romId}");
             try
             {
-                HttpResponseMessage response = HttpClientSingleton.Instance.GetAsync(romUrl).GetAwaiter().GetResult();
-                response.EnsureSuccessStatusCode();
-
-                string body = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                return JsonConvert.DeserializeObject<RomMRom>(body);
+                using (HttpResponseMessage response = HttpClientSingleton.Instance.GetAsync(romUrl, cancellationToken).GetAwaiter().GetResult())
+                {
+                    response.EnsureSuccessStatusCode();
+                    string body = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                    return JsonConvert.DeserializeObject<RomMRom>(body);
+                }
             }
+            catch (OperationCanceledException) { throw; }
             catch (HttpRequestException e)
             {
                 Logger.Error($"Request exception: {e.Message}");
@@ -514,6 +521,10 @@ namespace RomM
                 Logger.Warn($"[SaveSync] Pre-launch sync for \"{game.Name}\" did not stop at its deadline; " +
                             "starting the game anyway.");
             }
+            else
+            {
+                NotifySaveSyncIssues(game, sync.Result);
+            }
         }
 
         // Push the save the player just produced back to RomM. Runs in the background so it never
@@ -525,8 +536,19 @@ namespace RomM
             if (args.Game.PluginId == PluginId)
             {
                 var game = args.Game;
-                Task.Run(() => SaveSync.Sync(game));
+                Task.Run(() => NotifySaveSyncIssues(game, SaveSync.Sync(game)));
             }
+        }
+
+        private void NotifySaveSyncIssues(Game game, SaveSyncService.SyncOutcome outcome)
+        {
+            if (outcome == null || outcome.Conflicts == 0 && outcome.Failed == 0)
+                return;
+
+            var message = outcome.Message ?? "Some save or state data was left unchanged.";
+            Playnite.Notifications.Add("RomMPlugin.SaveSync." + game.Id,
+                $"Save sync for \"{game.Name}\": {message}",
+                outcome.Failed > 0 ? NotificationType.Error : NotificationType.Info);
         }
 
         public override LibraryMetadataProvider GetMetadataDownloader()
@@ -736,12 +758,12 @@ namespace RomM
                 }
 
                 var summary = $"Save sync complete: {downloaded} downloaded, {uploaded} uploaded" +
-                              (conflicts > 0 ? $", {conflicts} conflict(s) resolved" : "") +
+                              (conflicts > 0 ? $", {conflicts} conflict(s) left unchanged" : "") +
                               (failed > 0 ? $", {failed} failed" : "") + ".";
 
                 // Without this the reason a sync failed (bad token, unreachable server) never
                 // reaches the user -- they only see a count.
-                if (failed > 0 && !string.IsNullOrEmpty(lastMessage))
+                if ((failed > 0 || conflicts > 0) && !string.IsNullOrEmpty(lastMessage))
                 {
                     summary += $" {lastMessage}";
                 }

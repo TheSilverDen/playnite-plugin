@@ -32,6 +32,8 @@ namespace RomM.Saves
         }
 
         public override string EmulatorTag => "sigil";
+        public override string ChannelCore => CoreForLayout(_request.SigilLayout);
+        public override string StateDirectory => _request.SigilSaveRoot;
         public override string Slot => "autosave";
         public override bool Exists { get { Collect(); return _exists; } }
         public override string FileName { get { Collect(); return _fileName; } }
@@ -127,6 +129,14 @@ namespace RomM.Saves
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
+        }
+
+        private static string CoreForLayout(string layout)
+        {
+            if (string.IsNullOrWhiteSpace(layout)) return "sigil";
+            if (layout.EndsWith("_standalone", StringComparison.OrdinalIgnoreCase))
+                return layout.Substring(0, layout.Length - "_standalone".Length);
+            return layout;
         }
 
         private System.Collections.Generic.List<string> BaseArguments(string command)
