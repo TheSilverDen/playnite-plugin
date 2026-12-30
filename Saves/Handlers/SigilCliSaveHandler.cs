@@ -1,4 +1,5 @@
 using Playnite.SDK.Models;
+using RomM.Settings;
 using System;
 using System.IO;
 
@@ -20,8 +21,16 @@ namespace RomM.Saves.Handlers
         public SaveTarget ResolveTarget(SaveTargetRequest request)
         {
             if (request == null || string.IsNullOrWhiteSpace(request.SigilLayout)
-                || string.IsNullOrWhiteSpace(request.SigilSaveRoot)
                 || string.IsNullOrWhiteSpace(request.ContentPath))
+                return null;
+
+            // mGBA's standalone layout stores <ROM stem>.sav alongside the ROM by default.
+            // Resolve this per game so libraries with per-game folders keep using the right save.
+            if (string.IsNullOrWhiteSpace(request.SigilSaveRoot)
+                && SigilSaveSyncDefaults.UsesRomDirectory(request.SigilLayout))
+                request.SigilSaveRoot = Path.GetDirectoryName(request.ContentPath);
+
+            if (string.IsNullOrWhiteSpace(request.SigilSaveRoot))
                 return null;
 
             if (!File.Exists(SigilCli.ExecutablePath))

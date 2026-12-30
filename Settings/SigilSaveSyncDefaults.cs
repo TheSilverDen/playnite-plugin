@@ -13,6 +13,11 @@ namespace RomM.Settings
     /// </summary>
     internal static class SigilSaveSyncDefaults
     {
+        public static bool UsesRomDirectory(string layout) =>
+            string.Equals(layout, "mgba_standalone", StringComparison.OrdinalIgnoreCase);
+
+        public static bool RequiresSaveRoot(string layout) => !UsesRomDirectory(layout);
+
         public static bool Apply(EmulatorMapping mapping)
         {
             if (mapping?.Emulator == null || mapping.RomMPlatform == null)

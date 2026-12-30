@@ -249,7 +249,7 @@
                                                     <RowDefinition Height="Auto" />
                                                 </Grid.RowDefinitions>
                                                 <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,8" TextWrapping="Wrap" Foreground="DimGray">
-                                                    Auto configure suggests a documented Sigil layout for common emulators and checks their known Windows data folders. Review both values; if no safe existing save folder is found, choose Save root with Browse.
+                                                    Auto configure suggests a documented Sigil layout for common emulators and checks their known Windows data folders. mGBA defaults to each ROM's folder. Review both values; use Browse for custom save locations.
                                                 </TextBlock>
                                                 <Label Grid.Row="1" Grid.Column="0" Content="Layout" Style="{StaticResource FieldLabel}" />
                                                 <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,8,6" Text="{Binding SaveSyncLayout, Mode=TwoWay}" ToolTip="Examples: dolphin_standalone, pcsx2_standalone, duckstation, ppsspp_standalone, vita3k, rpcs3, ryujinx" />

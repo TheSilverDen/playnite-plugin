@@ -543,7 +543,8 @@ namespace RomM.Saves
                 if (mapping != null && !Settings.HasRivalMapping(mapping))
                 {
                     bool configured = !string.IsNullOrWhiteSpace(mapping.SaveSyncLayout)
-                                      && !string.IsNullOrWhiteSpace(mapping.SaveSyncRoot);
+                                      && (!SigilSaveSyncDefaults.RequiresSaveRoot(mapping.SaveSyncLayout)
+                                          || !string.IsNullOrWhiteSpace(mapping.SaveSyncRoot));
                     if (fromAction?.Emulator?.Id == mapping.Emulator?.Id)
                         fromAction.HasSigilConfiguration = configured;
 

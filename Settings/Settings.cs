@@ -626,10 +626,11 @@ namespace RomM.Settings
             {
                 bool hasLayout = !string.IsNullOrWhiteSpace(mapping.SaveSyncLayout);
                 bool hasRoot = !string.IsNullOrWhiteSpace(mapping.SaveSyncRoot);
-                if (hasLayout != hasRoot)
+                bool needsRoot = hasLayout && SigilSaveSyncDefaults.RequiresSaveRoot(mapping.SaveSyncLayout);
+                if ((!hasLayout && hasRoot) || (needsRoot && !hasRoot))
                 {
-                    mappingErrors.Add($"{mapping.MappingName}: Sigil save sync needs both a layout and a save root.");
-                    UpdateNotificationBar($"{mapping.MappingName}: Sigil save sync needs both a layout and a save root.", true);
+                    mappingErrors.Add($"{mapping.MappingName}: Sigil save sync needs a layout and, for this layout, a save root.");
+                    UpdateNotificationBar($"{mapping.MappingName}: Sigil save sync needs a layout and, for this layout, a save root.", true);
                 }
             }
 
