@@ -203,7 +203,13 @@ namespace RomM.Saves
                 {
                     response.EnsureSuccessStatusCode();
                     var heartbeat = JObject.Parse(response.Content.ReadAsStringAsync().GetAwaiter().GetResult());
-                    return heartbeat["save_sync"] != null && heartbeat["save_sync"].Type != JTokenType.Null;
+                    // RomM's heartbeat uses the public API name `SAVE_SYNC` (uppercase).
+                    // Accept case-insensitive spelling so servers/proxies that normalize JSON
+                    // casing do not silently send this client down the legacy negotiate path.
+                    var saveSync = heartbeat.Properties()
+                        .FirstOrDefault(property => string.Equals(property.Name, "SAVE_SYNC", StringComparison.OrdinalIgnoreCase))
+                        ?.Value;
+                    return saveSync != null && saveSync.Type != JTokenType.Null;
                 }
             }
             catch (OperationCanceledException) { throw; }
