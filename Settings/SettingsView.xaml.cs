@@ -127,6 +127,27 @@ namespace RomM.Settings
             mapping.SaveSyncRoot = path;
         }
 
+        private void Click_AutoConfigureSaveSync(object sender, RoutedEventArgs e)
+        {
+            var mapping = ((FrameworkElement)sender).DataContext as EmulatorMapping;
+            if (mapping == null) return;
+
+            if (!SigilSaveSyncDefaults.Apply(mapping))
+            {
+                SettingsViewModel.Instance.PlayniteAPI.Dialogs.ShowMessage(
+                    "No Sigil layout preset matches this emulator and RomM platform. You can enter a layout manually.",
+                    "Save sync setup", MessageBoxButton.OK);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(mapping.SaveSyncRoot))
+            {
+                SettingsViewModel.Instance.PlayniteAPI.Dialogs.ShowMessage(
+                    "The Sigil layout was selected, but no known existing save folder was found. Use Browse to choose the emulator's data folder that contains its saves.",
+                    "Save sync setup", MessageBoxButton.OK);
+            }
+        }
+
         private static string GetSelectedFolderPath()
         {
             return SettingsViewModel.Instance.PlayniteAPI.Dialogs.SelectFolder();

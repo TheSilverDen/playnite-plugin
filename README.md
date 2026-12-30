@@ -37,10 +37,12 @@ sync protocol. Sigil knows layouts for many common emulators and systems, includ
 PPSSPP, RPCS3, Ryujinx, Citra/Azahar, and libretro cores.
 
 To configure one, open **Add-ons → Extensions → RomM**, expand the matching platform mapping, then open **Save sync
-(sigil)**. Enter the sigil **Layout** and the emulator's explicit **Save root** folder. The platform slug defaults to
-the selected RomM platform; set it manually when the ROM format needs a platform hint. Layout options are optional
-`Key=Value` pairs separated with semicolons. Sigil layout names and platform coverage are listed in its
-[platform guide](https://github.com/rommapp/argosy-sigil/blob/v2.3.0/docs/platforms/README.md).
+(sigil)**. **Auto configure** recognizes common standalone emulators including DuckStation, PCSX2, Dolphin, PPSSPP,
+Vita3K, RPCS3, Cemu, Ryujinx, Citra/Azahar, melonDS, DeSmuME, Project64, and mGBA. It selects a documented layout
+and checks only known Windows data folders for an existing save root. Review the result; use **Browse** if no root
+was found or the emulator uses a custom data folder. The platform slug defaults to the selected RomM platform;
+layout options are optional `Key=Value` pairs separated with semicolons. Sigil's supported layouts and coverage are
+listed in its [platform guide](https://github.com/rommapp/argosy-sigil/blob/v2.3.0/docs/platforms/README.md).
 
 Sync conflicts are left unchanged. Before a download replaces a local save, the plugin keeps a backup; the last five
 sigil save units are stored under Playnite's RomM extension data. Save States are not synced.
