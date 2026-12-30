@@ -1,5 +1,4 @@
 using Playnite.SDK.Models;
-using RomM.Settings;
 using System;
 using System.IO;
 
@@ -27,7 +26,7 @@ namespace RomM.Saves.Handlers
             // mGBA's standalone layout stores <ROM stem>.sav alongside the ROM by default.
             // Resolve this per game so libraries with per-game folders keep using the right save.
             if (string.IsNullOrWhiteSpace(request.SigilSaveRoot)
-                && SigilSaveSyncDefaults.UsesRomDirectory(request.SigilLayout))
+                && string.Equals(request.SigilLayout, "mgba_standalone", StringComparison.OrdinalIgnoreCase))
                 request.SigilSaveRoot = Path.GetDirectoryName(request.ContentPath);
 
             if (string.IsNullOrWhiteSpace(request.SigilSaveRoot))
