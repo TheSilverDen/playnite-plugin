@@ -1,0 +1,61 @@
+name: Build Playnite plugin for download
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: save-sync-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-package:
+    runs-on: windows-2025-vs2026
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore dependencies
+        run: |
+          dotnet restore
+          dotnet add package Microsoft.Net.Sdk.Compilers.Toolset --version 9.0.300
+
+      - name: Build plugin
+        run: msbuild RomM.csproj /p:Configuration=Release /p:Platform="AnyCPU" /p:RestorePackages=false
+
+      - name: Bundle argosy-sigil
+        shell: pwsh
+        run: .\build\Install-SigilForPackage.ps1 -OutputDirectory .\bin\Release\net462
+
+      - name: Setup Playnite packer
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/JosefNemec/Playnite/releases/download/10.35/Playnite1035.zip" -OutFile "Playnite.zip"
+          Expand-Archive "Playnite.zip" -DestinationPath "Playnite"
+
+      - name: Pack extension
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .\PackingOutput | Out-Null
+          & ".\Playnite\Toolbox.exe" pack .\bin\Release\net462 .\PackingOutput
+
+      - name: Upload Playnite package
+        uses: actions/upload-artifact@v4
+        with:
+          name: playnite-romm-plugin-windows
+          path: PackingOutput\*.pext
+          if-no-files-found: error
+          retention-days: 30

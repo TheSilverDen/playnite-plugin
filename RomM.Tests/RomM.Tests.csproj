@@ -69,6 +69,9 @@
     <Compile Include="..\Saves\Handlers\RetroArchConfig.cs" Link="Linked\Saves\Handlers\RetroArchConfig.cs" />
     <Compile Include="..\Saves\Handlers\RetroArchSaveHandler.cs" Link="Linked\Saves\Handlers\RetroArchSaveHandler.cs" />
     <Compile Include="..\Saves\Handlers\SaveHandlerRegistry.cs" Link="Linked\Saves\Handlers\SaveHandlerRegistry.cs" />
+    <Compile Include="..\Saves\Handlers\SigilCli.cs" Link="Linked\Saves\Handlers\SigilCli.cs" />
+    <Compile Include="..\Saves\Handlers\SigilCliSaveHandler.cs" Link="Linked\Saves\Handlers\SigilCliSaveHandler.cs" />
+    <Compile Include="..\Saves\SigilCliSaveTarget.cs" Link="Linked\Saves\SigilCliSaveTarget.cs" />
   </ItemGroup>
 
   <!-- The version declarations PluginVersionTests compares, and the settings source

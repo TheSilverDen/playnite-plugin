@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Globalization;
+using System.Linq;
 
 namespace RomM.Saves
 {
@@ -44,16 +46,39 @@ namespace RomM.Saves
             return new PreparedUpload(_path, Path.GetFileName(_path), isTemporary: false);
         }
 
-        public override void ApplyDownload(byte[] payload, DateTime? serverUpdatedAtUtc)
+        public override void ApplyDownload(byte[] payload, DateTime? serverUpdatedAtUtc, string serverFileName = null)
         {
             var directory = Path.GetDirectoryName(_path);
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
 
+            BackupExistingFile();
+
             File.WriteAllBytes(_path, payload);
 
             if (serverUpdatedAtUtc.HasValue)
                 File.SetLastWriteTimeUtc(_path, serverUpdatedAtUtc.Value.ToUniversalTime());
+        }
+
+        private void BackupExistingFile()
+        {
+            if (!File.Exists(_path))
+                return;
+
+            var backupPath = _path + ".romm-backup-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff", CultureInfo.InvariantCulture);
+            File.Copy(_path, backupPath, overwrite: false);
+
+            var backupDirectory = Path.GetDirectoryName(_path);
+            if (string.IsNullOrEmpty(backupDirectory))
+                backupDirectory = Directory.GetCurrentDirectory();
+
+            foreach (var oldBackup in Directory.GetFiles(backupDirectory, Path.GetFileName(_path) + ".romm-backup-*")
+                         .OrderByDescending(File.GetLastWriteTimeUtc).Skip(5))
+            {
+                try { File.Delete(oldBackup); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
         }
     }
 }

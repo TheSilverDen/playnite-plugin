@@ -1,0 +1,37 @@
+using Playnite.SDK.Models;
+using System;
+using System.IO;
+
+namespace RomM.Saves.Handlers
+{
+    /// <summary>
+    /// Uses the pinned argosy-sigil Windows CLI for emulator layouts configured on a RomM platform
+    /// mapping. Sigil owns platform-specific identification and save collection; the RomM plugin
+    /// continues to own negotiation, upload, download, and conflict handling.
+    /// </summary>
+    internal sealed class SigilCliSaveHandler : ISaveHandler
+    {
+        public string EmulatorTag => "sigil";
+
+        // This handler is selected by SaveHandlerRegistry only when a platform mapping explicitly
+        // supplies a sigil layout and save root. It must not claim unknown emulators by itself.
+        public bool CanHandle(Emulator emulator) => false;
+
+        public SaveTarget ResolveTarget(SaveTargetRequest request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.SigilLayout)
+                || string.IsNullOrWhiteSpace(request.SigilSaveRoot)
+                || string.IsNullOrWhiteSpace(request.ContentPath))
+                return null;
+
+            if (!File.Exists(SigilCli.ExecutablePath))
+            {
+                request.Logger?.Error($"[SaveSync] sigil.exe is missing from {SigilCli.ExecutablePath}.");
+                return null;
+            }
+
+            Directory.CreateDirectory(request.SigilSaveRoot);
+            return new SigilCliSaveTarget(request);
+        }
+    }
+}

@@ -29,6 +29,25 @@ This plugin allows you to import your RomM library into Playnite. It queries the
 
 To install and configure the RomM Playnite plugin, check out the [Installation Guide][docs-installation-guide]
 
+# Save sync
+
+Save sync uses RomM's device sync API. RetroArch remains automatic. For other emulators, the plugin uses
+[argosy-sigil](https://github.com/rommapp/argosy-sigil) to identify a game's saves without replacing the RomM
+sync protocol. Sigil knows layouts for many common emulators and systems, including Dolphin, PCSX2, DuckStation,
+PPSSPP, RPCS3, Ryujinx, Citra/Azahar, and libretro cores.
+
+To configure one, open **Add-ons → Extensions → RomM**, expand the matching platform mapping, then open **Save sync
+(sigil)**. Enter the sigil **Layout** and the emulator's explicit **Save root** folder. The platform slug defaults to
+the selected RomM platform; set it manually when the ROM format needs a platform hint. Layout options are optional
+`Key=Value` pairs separated with semicolons. Sigil layout names and platform coverage are listed in its
+[platform guide](https://github.com/rommapp/argosy-sigil/blob/v2.3.0/docs/platforms/README.md).
+
+Sync conflicts are left unchanged. Before a download replaces a local save, the plugin keeps a backup; the last five
+sigil save units are stored under Playnite's RomM extension data. Save States are not synced.
+
+Each push to `main` builds and packages a Windows `.pext` in GitHub Actions. Download the `playnite-romm-plugin-windows`
+artifact from the **Build Playnite plugin for download** workflow run.
+
 # Code signing policy
 
 > [!NOTE]

@@ -622,6 +622,17 @@ namespace RomM.Settings
                 }
             });
 
+            foreach (var mapping in Mappings ?? new ObservableCollection<EmulatorMapping>())
+            {
+                bool hasLayout = !string.IsNullOrWhiteSpace(mapping.SaveSyncLayout);
+                bool hasRoot = !string.IsNullOrWhiteSpace(mapping.SaveSyncRoot);
+                if (hasLayout != hasRoot)
+                {
+                    mappingErrors.Add($"{mapping.MappingName}: Sigil save sync needs both a layout and a save root.");
+                    UpdateNotificationBar($"{mapping.MappingName}: Sigil save sync needs both a layout and a save root.", true);
+                }
+            }
+
             errors = mappingErrors;
             return errors.Count == 0;
         }

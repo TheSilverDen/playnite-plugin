@@ -211,6 +211,7 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
                                         <Label Grid.Row="0" Grid.Column="0" Content="Emulator" Style="{StaticResource FieldLabel}" />
@@ -233,9 +234,38 @@
                                             <CheckBox Content="Prefer .m3u" IsChecked="{Binding UseM3U, Mode=TwoWay}" ToolTip="Use the .m3u file for multi-file ROMs when the emulator supports it." />
                                         </StackPanel>
 
-                                        <Label Grid.Row="5" Grid.Column="0" Content="Mapping ID" Style="{StaticResource FieldLabel}" Foreground="DimGray" FontSize="11" />
-                                        <TextBox Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="DimGray" FontSize="11" Text="{Binding MappingId, Mode=OneWay}" />
-                                        <Button Grid.Row="5" Grid.Column="2" Content="Remove" Padding="10,2" Foreground="#E53935" Tag="{Binding}" ToolTip="Delete mapping" Click="Click_Delete" />
+                                        <Expander Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Header="Save sync (sigil)" Margin="0,2,0,8">
+                                            <Grid Margin="8,6,8,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" MinWidth="100" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,8" TextWrapping="Wrap" Foreground="DimGray">
+                                                    Configure sigil's emulator layout and save root to enable this emulator. The save root is an explicit folder; the plugin will not scan your drive.
+                                                </TextBlock>
+                                                <Label Grid.Row="1" Grid.Column="0" Content="Layout" Style="{StaticResource FieldLabel}" />
+                                                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" Text="{Binding SaveSyncLayout, Mode=TwoWay}" ToolTip="Examples: dolphin_standalone, pcsx2_standalone, duckstation, ppsspp_standalone, rpcs3, ryujinx, libretro" />
+                                                <Label Grid.Row="2" Grid.Column="0" Content="Save root" Style="{StaticResource FieldLabel}" />
+                                                <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,8,6" Text="{Binding SaveSyncRoot, Mode=TwoWay}" ToolTip="The emulator's save root folder passed to sigil." />
+                                                <Button Grid.Row="2" Grid.Column="2" Content="Browse" Padding="10,2" Margin="0,0,0,6" Click="Click_BrowseSaveSyncRoot" />
+                                                <Label Grid.Row="3" Grid.Column="0" Content="Platform slug" Style="{StaticResource FieldLabel}" />
+                                                <TextBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,6" Text="{Binding SaveSyncPlatform, Mode=TwoWay}" ToolTip="Optional. Defaults to this mapping's RomM platform slug; examples: ps2, gamecube, psx, switch." />
+                                                <Label Grid.Row="4" Grid.Column="0" Content="Options" Style="{StaticResource FieldLabel}" />
+                                                <TextBox Grid.Row="4" Grid.Column="1" Margin="0,0,0,6" Text="{Binding SaveSyncOptions, Mode=TwoWay}" ToolTip="Optional sigil options as Key=Value pairs separated with semicolons." />
+                                            </Grid>
+                                        </Expander>
+
+                                        <Label Grid.Row="6" Grid.Column="0" Content="Mapping ID" Style="{StaticResource FieldLabel}" Foreground="DimGray" FontSize="11" />
+                                        <TextBox Grid.Row="6" Grid.Column="1" VerticalAlignment="Center" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="DimGray" FontSize="11" Text="{Binding MappingId, Mode=OneWay}" />
+                                        <Button Grid.Row="6" Grid.Column="2" Content="Remove" Padding="10,2" Foreground="#E53935" Tag="{Binding}" ToolTip="Delete mapping" Click="Click_Delete" />
                                     </Grid>
                                 </Expander>
                             </DataTemplate>
@@ -325,7 +355,7 @@
                     <Separator Margin="0,4,0,10" />
 
                     <CheckBox Style="{StaticResource SettingCheck}" IsChecked="{Binding EnableSaveSync, Mode=TwoWay}">
-                        <TextBlock Text="Sync RetroArch saves with RomM (downloads the newest save before launch, uploads after play)" TextWrapping="Wrap" />
+                        <TextBlock Text="Sync emulator saves with RomM (downloads before launch, uploads after play; RetroArch works automatically, other emulators use the sigil settings in their platform mapping)" TextWrapping="Wrap" />
                     </CheckBox>
                 </StackPanel>
             </ScrollViewer>

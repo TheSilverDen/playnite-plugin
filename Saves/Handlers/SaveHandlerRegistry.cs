@@ -16,6 +16,7 @@ namespace RomM.Saves.Handlers
             : this(new ISaveHandler[]
             {
                 new RetroArchSaveHandler(),
+                new SigilCliSaveHandler(),
             })
         {
         }
@@ -28,10 +29,25 @@ namespace RomM.Saves.Handlers
         /// <summary>The handler for this emulator, or null when none of them recognises it.</summary>
         public ISaveHandler Find(Emulator emulator)
         {
-            return emulator == null ? null : _handlers.FirstOrDefault(h => h.CanHandle(emulator));
+            return Find(emulator, hasSigilConfiguration: false);
+        }
+
+        public ISaveHandler Find(Emulator emulator, bool hasSigilConfiguration)
+        {
+            if (emulator == null)
+                return null;
+
+            var handler = _handlers.FirstOrDefault(h => h.CanHandle(emulator));
+            if (handler != null)
+                return handler;
+
+            return hasSigilConfiguration
+                ? _handlers.FirstOrDefault(h => h is SigilCliSaveHandler)
+                : null;
         }
 
         /// <summary>Names of the emulators supported today, for user-facing messages.</summary>
-        public IEnumerable<string> SupportedEmulatorTags => _handlers.Select(h => h.EmulatorTag);
+        public IEnumerable<string> SupportedEmulatorTags => _handlers
+            .Select(h => h is SigilCliSaveHandler ? "configured sigil layouts" : h.EmulatorTag);
     }
 }

@@ -1,5 +1,6 @@
 using Playnite.SDK;
 using Playnite.SDK.Models;
+using System.Threading;
 
 namespace RomM.Saves.Handlers
 {
@@ -53,6 +54,13 @@ namespace RomM.Saves.Handlers
 
         /// <summary>The ROM's path with Playnite's variables already expanded.</summary>
         public string ContentPath { get; set; }
+
+        public string SigilLayout { get; set; }
+        public string SigilPlatform { get; set; }
+        public string SigilSaveRoot { get; set; }
+        public string SigilOptions { get; set; }
+        public string BackupDirectory { get; set; }
+        public CancellationToken CancellationToken { get; set; }
 
         public ILogger Logger { get; set; }
     }

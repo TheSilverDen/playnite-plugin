@@ -44,6 +44,14 @@ namespace RomM.Settings
         private string _destinationPath = "";
         [JsonIgnore]
         private bool _installFlat = false;
+        [JsonIgnore]
+        private string _saveSyncLayout = "";
+        [JsonIgnore]
+        private string _saveSyncRoot = "";
+        [JsonIgnore]
+        private string _saveSyncPlatform = "";
+        [JsonIgnore]
+        private string _saveSyncOptions = "";
 
         public EmulatorMapping(List<RomMPlatform> romMPlatforms)
         {
@@ -268,6 +276,34 @@ namespace RomM.Settings
             }
         }
 
+        /// <summary>Optional argosy-sigil layout id used by save sync for this emulator mapping.</summary>
+        public string SaveSyncLayout
+        {
+            get => _saveSyncLayout;
+            set { _saveSyncLayout = value ?? ""; OnPropertyChanged(); }
+        }
+
+        /// <summary>Save root passed to sigil. It is never guessed from the ROM or scanned across the drive.</summary>
+        public string SaveSyncRoot
+        {
+            get => _saveSyncRoot;
+            set { _saveSyncRoot = value ?? ""; OnPropertyChanged(); }
+        }
+
+        /// <summary>Optional sigil platform slug. Empty uses the selected RomM platform's slug.</summary>
+        public string SaveSyncPlatform
+        {
+            get => _saveSyncPlatform;
+            set { _saveSyncPlatform = value ?? ""; OnPropertyChanged(); }
+        }
+
+        /// <summary>Optional layout options, separated by semicolons or new lines as Key=Value pairs.</summary>
+        public string SaveSyncOptions
+        {
+            get => _saveSyncOptions;
+            set { _saveSyncOptions = value ?? ""; OnPropertyChanged(); }
+        }
+
             [JsonIgnore]
         public static IEnumerable<Emulator> AvailableEmulators => SettingsViewModel.Instance.PlayniteAPI.Database.Emulators?.OrderBy(x => x.Name) ?? Enumerable.Empty<Emulator>();
         [JsonIgnore]
@@ -300,6 +336,11 @@ namespace RomM.Settings
         [XmlIgnore]
         public string DestinationPathResolved =>
             PlaynitePath.Resolve(SettingsViewModel.Instance.PlayniteAPI, DestinationPath);
+
+        [JsonIgnore]
+        [XmlIgnore]
+        public string SaveSyncRootResolved =>
+            PlaynitePath.Resolve(SettingsViewModel.Instance.PlayniteAPI, SaveSyncRoot);
 
         [JsonIgnore]
         [XmlIgnore]

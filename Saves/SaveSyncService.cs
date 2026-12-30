@@ -22,7 +22,7 @@ namespace RomM.Saves
     /// Synchronises a game's local save with the RomM server using the API sync mode (see romm PRs
     /// #3137 / #3479): register a device once, POST /sync/negotiate to let the server decide
     /// upload / download / conflict / no_op per save, execute the returned operations, then POST
-    /// the session complete. Conflicts are resolved most-recent-wins.
+    /// the session complete. Conflicts are left untouched because timestamp-only resolution can lose valid saves.
     ///
     /// Where a save lives, and whether it is one file or a packed directory, is the business of
     /// an <see cref="ISaveHandler"/>; this class only moves bytes. RetroArch is the handler that
@@ -82,6 +82,7 @@ namespace RomM.Saves
         public SyncOutcome Sync(Game game, CancellationToken cancellationToken = default(CancellationToken))
         {
             var outcome = new SyncOutcome();
+            SaveTarget target = null;
             try
             {
                 if (game == null || game.PluginId != _romM.Id || !Settings.EnableSaveSync)
@@ -97,7 +98,7 @@ namespace RomM.Saves
 
                 lock (_romLocks.GetOrAdd(romId, _ => new object()))
                 {
-                    var target = ResolveTarget(game, out string reason);
+                    target = ResolveTarget(game, romId, cancellationToken, out string reason);
                     if (target == null)
                     {
                         outcome.Message = reason;
@@ -151,6 +152,10 @@ namespace RomM.Saves
                 Logger.Error(ex, $"[SaveSync] Unexpected failure syncing {game?.Name}.");
                 outcome.Failed++;
                 outcome.Message = ex.Message;
+            }
+            finally
+            {
+                target?.Dispose();
             }
 
             return outcome;
@@ -250,20 +255,13 @@ namespace RomM.Saves
         }
 
         /// <summary>
-        /// Most-recent-wins: whichever side was modified later overwrites the other. Returns the
-        /// transfer that decision comes down to.
+        /// A conflict stays unresolved. Device clocks and copied files do not provide a safe basis
+        /// for choosing which copy to destroy, so neither side is changed by this sync.
         /// </summary>
         private string ResolveConflict(RomMSyncOperation op, SaveTarget target)
         {
-            var localTime = target.Exists ? (DateTime?)target.UpdatedAtUtc : null;
-            var serverTime = op.ServerUpdatedAt;
-
-            bool serverWins = serverTime.HasValue && (!localTime.HasValue || serverTime.Value > localTime.Value);
-
-            Logger.Warn($"[SaveSync] Conflict for rom {op.RomId} ({op.Reason}); " +
-                        $"resolving most-recent-wins -> {(serverWins ? "download" : "upload")}.");
-
-            return serverWins ? RomMSyncAction.Download : RomMSyncAction.Upload;
+            Logger.Warn($"[SaveSync] Conflict for rom {op.RomId} ({op.Reason}); leaving local and server copies untouched.");
+            return RomMSyncAction.NoOp;
         }
 
         private bool Upload(RomMSyncOperation op, string deviceId, int sessionId, SaveTarget target, CancellationToken ct)
@@ -325,7 +323,7 @@ namespace RomM.Saves
             // negotiate sees the two sides as in sync rather than as a fresh local edit.
             try
             {
-                target.ApplyDownload(bytes, op.ServerUpdatedAt);
+                target.ApplyDownload(bytes, op.ServerUpdatedAt, op.FileName);
             }
             catch (Exception ex)
             {
@@ -436,7 +434,7 @@ namespace RomM.Saves
         /// supported, or the handler cannot work out a path -- <paramref name="reason"/> says
         /// which, because "somewhere in these three" is not something a user can act on.
         /// </summary>
-        private SaveTarget ResolveTarget(Game game, out string reason)
+        private SaveTarget ResolveTarget(Game game, int romId, CancellationToken cancellationToken, out string reason)
         {
             reason = null;
 
@@ -474,6 +472,15 @@ namespace RomM.Saves
                             $"using {resolution.Emulator.Name} from its RomM platform mapping instead.");
             }
 
+            var mapping = _romM.MappingFor(game);
+            var useMappingSaveSettings = mapping != null && !Settings.HasRivalMapping(mapping)
+                                         && mapping.Emulator?.Id == resolution.Emulator.Id;
+            if (resolution.Handler is SigilCliSaveHandler && !useMappingSaveSettings)
+            {
+                reason = $"Save sync for {resolution.Emulator.Name} needs a sigil layout and save root in its RomM platform mapping.";
+                return null;
+            }
+
             var target = resolution.Handler.ResolveTarget(new SaveTargetRequest
             {
                 Game = game,
@@ -481,12 +488,23 @@ namespace RomM.Saves
                 Profile = resolution.Profile,
                 LaunchArguments = LaunchArgumentsOf(resolution.Emulator, resolution.Profile),
                 ContentPath = _romM.Playnite.ExpandGameVariables(game, contentPath),
+                SigilLayout = useMappingSaveSettings ? mapping.SaveSyncLayout : null,
+                SigilPlatform = useMappingSaveSettings
+                    ? (string.IsNullOrWhiteSpace(mapping.SaveSyncPlatform) ? mapping.RomMPlatform?.Slug : mapping.SaveSyncPlatform)
+                    : null,
+                SigilSaveRoot = useMappingSaveSettings ? mapping.SaveSyncRootResolved : null,
+                SigilOptions = useMappingSaveSettings ? mapping.SaveSyncOptions : null,
+                BackupDirectory = Path.Combine(_romM.Playnite.Paths.ExtensionsDataPath, _romM.Id.ToString(),
+                    "SaveSync", "Backups", romId.ToString()),
+                CancellationToken = cancellationToken,
                 Logger = Logger,
             });
 
             if (target == null)
             {
-                reason = $"Could not work out where {resolution.Emulator.Name} keeps this game's saves.";
+                reason = resolution.Handler is SigilCliSaveHandler
+                    ? $"Could not collect this game's saves with the configured sigil layout for {resolution.Emulator.Name}. Check its save root, layout, and options."
+                    : $"Could not work out where {resolution.Emulator.Name} keeps this game's saves.";
             }
 
             return target;
@@ -524,11 +542,17 @@ namespace RomM.Saves
                 var mapping = _romM.MappingFor(game);
                 if (mapping != null && !Settings.HasRivalMapping(mapping))
                 {
+                    bool configured = !string.IsNullOrWhiteSpace(mapping.SaveSyncLayout)
+                                      && !string.IsNullOrWhiteSpace(mapping.SaveSyncRoot);
+                    if (fromAction?.Emulator?.Id == mapping.Emulator?.Id)
+                        fromAction.HasSigilConfiguration = configured;
+
                     candidates.Add(new SaveEmulatorCandidate
                     {
                         FromMapping = true,
                         Emulator = mapping.Emulator,
                         Profile = mapping.EmulatorProfile,
+                        HasSigilConfiguration = configured,
                     });
                 }
             }

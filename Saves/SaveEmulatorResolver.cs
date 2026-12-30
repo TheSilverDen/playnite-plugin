@@ -12,6 +12,7 @@ namespace RomM.Saves
 
         public Emulator Emulator { get; set; }
         public EmulatorProfile Profile { get; set; }
+        public bool HasSigilConfiguration { get; set; }
     }
 
     /// <summary>
@@ -57,13 +58,13 @@ namespace RomM.Saves
             if (launched != null)
             {
                 passedOver = known.FirstOrDefault(c => c.FromMapping && c.Emulator.Id != launched.Id
-                                                       && handlers?.Find(c.Emulator) != null)?.Emulator;
+                                                       && handlers?.Find(c.Emulator, c.HasSigilConfiguration) != null)?.Emulator;
                 known = known.Where(c => c.Emulator.Id == launched.Id).ToList();
             }
 
             foreach (var candidate in known)
             {
-                var handler = handlers?.Find(candidate.Emulator);
+                var handler = handlers?.Find(candidate.Emulator, candidate.HasSigilConfiguration);
                 if (handler == null)
                     continue;
 

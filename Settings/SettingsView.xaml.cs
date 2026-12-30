@@ -114,6 +114,19 @@ namespace RomM.Settings
             mapping.DestinationPath = path;
         }
 
+        private void Click_BrowseSaveSyncRoot(object sender, RoutedEventArgs e)
+        {
+            var mapping = ((FrameworkElement)sender).DataContext as EmulatorMapping;
+            string path;
+            if (mapping == null || (path = GetSelectedFolderPath()) == null) return;
+
+            var playnite = SettingsViewModel.Instance.PlayniteAPI;
+            if (playnite.Paths.IsPortable)
+                path = path.Replace(playnite.Paths.ApplicationPath, Playnite.SDK.ExpandableVariables.PlayniteDirectory);
+
+            mapping.SaveSyncRoot = path;
+        }
+
         private static string GetSelectedFolderPath()
         {
             return SettingsViewModel.Instance.PlayniteAPI.Dialogs.SelectFolder();

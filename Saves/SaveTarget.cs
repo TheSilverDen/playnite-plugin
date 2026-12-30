@@ -59,7 +59,11 @@ namespace RomM.Saves
         /// is applied to the result where possible so the next negotiate sees the two sides as
         /// in sync rather than as a fresh local edit.
         /// </summary>
-        public abstract void ApplyDownload(byte[] payload, DateTime? serverUpdatedAtUtc);
+        public abstract void ApplyDownload(byte[] payload, DateTime? serverUpdatedAtUtc, string serverFileName = null);
+
+        public virtual void Dispose()
+        {
+        }
     }
 
     /// <summary>

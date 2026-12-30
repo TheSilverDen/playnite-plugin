@@ -78,6 +78,10 @@ jobs:
           }
           Copy-Item .\signed\RomM.dll .\bin\Release\net462\RomM.dll -Force
 
+      - name: Bundle argosy-sigil
+        shell: pwsh
+        run: .\build\Install-SigilForPackage.ps1 -OutputDirectory .\bin\Release\net462
+
       - name: Setup Playnite
         run: |
           Invoke-WebRequest -Uri "https://github.com/JosefNemec/Playnite/releases/download/10.35/Playnite1035.zip" -OutFile "Playnite.zip"
