@@ -121,12 +121,16 @@ namespace RomM.Saves
                     // using negotiate; channel-capable servers must receive snapshots so the save
                     // appears in the channel and its history.
                     var romDetail = _romM.FetchRom(romId.ToString(CultureInfo.InvariantCulture), cancellationToken);
-                    if (romDetail?.ChannelFileId.HasValue == true && SupportsChannelSnapshots(cancellationToken))
+                    var supportsChannels = SupportsChannelSnapshots(cancellationToken);
+                    Logger.Info($"[SaveSync] {game.Name}: RomM channel_file_id=" +
+                        (romDetail?.ChannelFileId?.ToString(CultureInfo.InvariantCulture) ?? "<missing>") +
+                        $", snapshot support={supportsChannels}.");
+                    if (romDetail?.ChannelFileId.HasValue == true && supportsChannels)
                     {
                         var channelSync = new ChannelSnapshotSync(Settings.RomMHost, deviceId, romId,
                             romDetail.ChannelFileId.Value,
                             Path.Combine(_romM.Playnite.Paths.ExtensionsDataPath, _romM.Id.ToString(), "SaveSync", "Channels"),
-                            target, cancellationToken).Sync();
+                            target, cancellationToken, Logger).Sync();
                         outcome.Uploaded = channelSync.Uploaded;
                         outcome.Downloaded = channelSync.Downloaded;
                         outcome.Conflicts = channelSync.Conflicts;
@@ -138,6 +142,9 @@ namespace RomM.Saves
                             Logger.Warn($"[SaveSync] {game.Name}: {channelSync.Message}");
                         return outcome;
                     }
+
+                    if (romDetail?.ChannelFileId.HasValue != true || !supportsChannels)
+                        Logger.Warn($"[SaveSync] {game.Name}: using legacy /api/sync/negotiate; this will not create RomM channel snapshots.");
 
                     var negotiation = Negotiate(deviceId, romId, target, cancellationToken);
                     if (negotiation == null)
@@ -543,6 +550,12 @@ namespace RomM.Saves
                 CancellationToken = cancellationToken,
                 Logger = Logger,
             });
+
+            if (target != null)
+            {
+                Logger.Info($"[SaveSync] {game.Name}: target={target.GetType().Name}, core={target.ChannelCore}, " +
+                    $"state/save root={target.StateDirectory ?? "<none>"}, local save exists={target.Exists}.");
+            }
 
             if (target == null)
             {

@@ -254,7 +254,7 @@
                                                 <Label Grid.Row="1" Grid.Column="0" Content="Layout" Style="{StaticResource FieldLabel}" />
                                                 <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,8,6" Text="{Binding SaveSyncLayout, Mode=TwoWay}" ToolTip="Examples: dolphin_standalone, pcsx2_standalone, duckstation, ppsspp_standalone, vita3k, rpcs3, ryujinx" />
                                                 <Button Grid.Row="1" Grid.Column="2" Content="Auto configure" Padding="10,2" Margin="0,0,0,6" Click="Click_AutoConfigureSaveSync" />
-                                                <Label Grid.Row="2" Grid.Column="0" Content="Save root" Style="{StaticResource FieldLabel}" />
+                                                <Label Grid.Row="2" Grid.Column="0" Content="Save root (optional)" Style="{StaticResource FieldLabel}" />
                                                 <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,8,6" Text="{Binding SaveSyncRoot, Mode=TwoWay}" ToolTip="Optional. Empty uses the folder containing this game's ROM." />
                                                 <Button Grid.Row="2" Grid.Column="2" Content="Browse" Padding="10,2" Margin="0,0,0,6" Click="Click_BrowseSaveSyncRoot" />
                                                 <Label Grid.Row="3" Grid.Column="0" Content="Platform slug" Style="{StaticResource FieldLabel}" />

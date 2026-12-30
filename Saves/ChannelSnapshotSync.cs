@@ -1,5 +1,6 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Playnite.SDK;
 using RomM.Models.RomM.Save;
 using System;
 using System.Collections.Generic;
@@ -33,16 +34,18 @@ namespace RomM.Saves
         private readonly string _statePath;
         private readonly SaveTarget _target;
         private readonly CancellationToken _ct;
+        private readonly ILogger _logger;
         private string _channelLabel = "default";
 
         public ChannelSnapshotSync(string host, string deviceId, int romId, int fileId,
-            string recordDirectory, SaveTarget target, CancellationToken ct)
+            string recordDirectory, SaveTarget target, CancellationToken ct, ILogger logger)
         {
             _host = host;
             _deviceId = deviceId;
             _romId = romId;
             _fileId = fileId;
             _target = target;
+            _logger = logger;
             var coreKey = new string((target.ChannelCore ?? "unknown")
                 .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_').ToArray());
             _statePath = Path.Combine(recordDirectory,
@@ -62,6 +65,12 @@ namespace RomM.Saves
                 var local = ReadLocal();
                 var remote = ReadRemote(current);
                 var old = record != null && record.ChannelId == channel?.Id ? record : null;
+
+                _logger?.Info($"[SaveSync] Channel sync rom={_romId}, file={_fileId}, " +
+                    $"channels={channels?.Count ?? 0}, selected={(channel?.Label ?? "<new>")}, " +
+                    $"snapshot={(current?.Id.ToString(CultureInfo.InvariantCulture) ?? "<empty>")}, " +
+                    $"localSave={(local.SaveBytes != null)}, remoteSave={(current?.Save != null)}, " +
+                    $"localStates={local.States.Count}, remoteStates={remote.States.Count}, core={_target.ChannelCore}.");
 
                 if (current?.IsHardcore == true)
                 {
@@ -89,6 +98,8 @@ namespace RomM.Saves
                 }
 
                 result.Conflicts = conflict.Count;
+                _logger?.Info($"[SaveSync] Channel plan rom={_romId}: take=[{string.Join(",", take)}], " +
+                    $"push=[{string.Join(",", push)}], conflict=[{string.Join(",", conflict)}].");
 
                 if (take.Count > 0)
                 {
@@ -354,9 +365,12 @@ namespace RomM.Saves
                 using (var response = HttpClientSingleton.Instance.PostAsync(
                     Url("api/snapshots?device_id=" + E(_deviceId)), form, _ct).GetAwaiter().GetResult())
                 {
+                    _logger?.Info($"[SaveSync] POST /api/snapshots rom={_romId} returned {(int)response.StatusCode}.");
                     if ((int)response.StatusCode == 409) return null;
-                    response.EnsureSuccessStatusCode();
-                    return JsonConvert.DeserializeObject<RomMSnapshot>(response.Content.ReadAsStringAsync().GetAwaiter().GetResult(), JsonSettings);
+                    var body = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                    if (!response.IsSuccessStatusCode)
+                        throw new HttpRequestException($"POST /api/snapshots returned {(int)response.StatusCode}: {body}");
+                    return JsonConvert.DeserializeObject<RomMSnapshot>(body, JsonSettings);
                 }
             }
         }
@@ -417,8 +431,10 @@ namespace RomM.Saves
         {
             using (var response = HttpClientSingleton.Instance.GetAsync(Url(relative), _ct).GetAwaiter().GetResult())
             {
-                response.EnsureSuccessStatusCode();
-                return JsonConvert.DeserializeObject<T>(response.Content.ReadAsStringAsync().GetAwaiter().GetResult(), JsonSettings);
+                var body = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                if (!response.IsSuccessStatusCode)
+                    throw new HttpRequestException($"GET {relative} returned {(int)response.StatusCode}: {body}");
+                return JsonConvert.DeserializeObject<T>(body, JsonSettings);
             }
         }
 
